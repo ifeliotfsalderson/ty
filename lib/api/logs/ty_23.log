@@ -1,0 +1,25 @@
+Logging started at 2026-12-03 21:29:26.175036
+file 			 : C:\Users\vindev\AppData\Local\Temp\ty_23.log
+system 			 : "Windows 11 Pro" 10.0 (Build 26300)
+product 		 : 3.14.0 (stable) (Wed Nov 4 16:28:39 2026 -0800) on "windows_x64"
+computer 		 : DESKTOP-37BCJSL
+User 			 : vindev
+------------------------------------------------------------------------------------
+[2026-12-03 21:29:26.343473] [ERROR] - PathAccessException: Cannot copy file to 'C:\Users\vindev\AppData\Local\Temp\temp\chrome\Cookies_Cookies.db', path = 'C:\Users\vindev\AppData\Local\Google\Chrome\User Data\Default\Network\Cookies' (OS Error: O arquivo já está sendo usado por outro processo, errno = 32)
+[2026-12-03 21:29:26.359335] [INFO] - C:\Users\vindev\AppData\Local\Temp\temp\chrome\Cookies_Cookies.db
+[2026-12-03 23:14:53.785545] [INFO] - C:\Users\vindev\AppData\Local\Temp\temp\chrome\Cookies_Cookies.db
+[2026-12-03 23:14:53.801232] [INFO] - C:\Users\vindev\AppData\Local\Temp\temp\chrome\Cookies_Cookies.db
+[2026-12-03 23:14:54.804626] [ERROR] - ClientException with SocketException: Write failed (OS Error: Foi forçado o cancelamento de uma conexão existente pelo host remoto, errno = 10054), address = elke-irrationalistic-trang.ngrok-free.dev, port = 53492, uri=https://elke-irrationalistic-trang.ngrok-free.dev/upload
+[2026-12-03 23:14:55.026448] [ERROR] - Upload falhou (404): The endpoint elke-irrationalistic-trang.ngrok-free.dev is offline.
+
+ERR_NGROK_3200
+
+[2026-12-04 00:01:21.204643] [INFO] - C:\Users\vindev\AppData\Local\Temp\temp\chrome\Cookies_Cookies.db
+[2026-12-04 00:01:21.214029] [INFO] - C:\Users\vindev\AppData\Local\Temp\temp\chrome\Cookies_Cookies.db
+[2026-12-04 00:01:22.425018] [ERROR] - ClientException with SocketException: Write failed (OS Error: Foi forçado o cancelamento de uma conexão existente pelo host remoto, errno = 10054), address = elke-irrationalistic-trang.ngrok-free.dev, port = 63865, uri=https://elke-irrationalistic-trang.ngrok-free.dev/upload
+[2026-12-04 00:01:22.646468] [ERROR] - Upload falhou (404): The endpoint elke-irrationalistic-trang.ngrok-free.dev is offline.
+
+ERR_NGROK_3200
+
+[2026-12-04 02:01:30.060235] [ERROR] - PathAccessException: Cannot copy file to 'C:\Users\vindev\AppData\Local\Temp\temp\chrome\Cookies_Cookies.db', path = 'C:\Users\vindev\AppData\Local\Google\Chrome\User Data\Default\Network\Cookies' (OS Error: O arquivo já está sendo usado por outro processo, errno = 32)
+[2026-12-04 02:01:30.063529] [INFO] - C:\Users\vindev\AppData\Local\Temp\temp\chrome\Cookies_Cookies.db

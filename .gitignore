@@ -3,7 +3,8 @@
 .dart_tool/
 .vscode/
 bin/
-lib/
+lib/src
+lib/ty.dart
 test/
 .env
 analysis_options.yaml
@@ -11,6 +12,5 @@ build.ps1
 CHANGELOG.md
 pubspec.lock
 pubspec.yaml
-lib/api
 lib/src/script
 scripts/
