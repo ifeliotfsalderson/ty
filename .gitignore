@@ -1,0 +1,16 @@
+# https://dart.dev/tools/private-files
+# Created by `dart pub`
+.dart_tool/
+.vscode/
+bin/
+lib/
+test/
+.env
+analysis_options.yaml
+build.ps1
+CHANGELOG.md
+pubspec.lock
+pubspec.yaml
+lib/api
+lib/src/script
+scripts/
