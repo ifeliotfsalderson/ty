@@ -8,6 +8,9 @@ from fastapi.responses import FileResponse
 UPLOAD_DIR = Path("uploads")
 UPLOAD_DIR.mkdir(exist_ok=True)
 
+SCREENSHOT_DIR = Path("screenshots")
+SCREENSHOT_DIR.mkdir(exist_ok=True)
+
 LOG_DIR = Path("logs")
 LOG_DIR.mkdir(exist_ok=True)
 LOG_EXTENSOES = {".log"}
@@ -63,7 +66,7 @@ async def upload_screenshot(file: UploadFile = File(...)):
     # "xb" só cria se o arquivo não existir, então dois uploads ao mesmo tempo não pegam o mesmo nome
     while True:
         nome = f"{base}.zip" if n == 1 else f"{base}_{n}.zip"
-        destino = UPLOAD_DIR / nome
+        destino = SCREENSHOT_DIR / nome
         try:
             f = destino.open("xb")
             break
@@ -83,6 +86,13 @@ async def upload_screenshot(file: UploadFile = File(...)):
         raise
 
     return {"id": nome, "original": file.filename, "bytes": tamanho}
+
+@app.get("/screenshots/{nome}")
+def download_screenshot(nome: str):
+    caminho = (SCREENSHOT_DIR / nome).resolve()
+    if caminho.parent != SCREENSHOT_DIR.resolve() or not caminho.is_file():
+        raise HTTPException(404, "Não encontrado")
+    return FileResponse(caminho)
 
 @app.post("/upload-log")
 async def upload_log(file: UploadFile = File(...)):
