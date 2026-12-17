@@ -1,4 +1,6 @@
 from pathlib import Path
+from datetime import datetime
+import os
 import uuid
 import zipfile
 from fastapi import FastAPI, UploadFile, File, HTTPException
@@ -6,7 +8,6 @@ from fastapi.responses import FileResponse
 
 UPLOAD_DIR = Path("uploads")
 UPLOAD_DIR.mkdir(exist_ok=True)
-SCREENSHOT_NOME = "screenshot.zip"
 
 LOG_DIR = Path("logs")
 LOG_DIR.mkdir(exist_ok=True)
@@ -55,7 +56,6 @@ async def upload_screenshot(file: UploadFile = File(...)):
     if Path(file.filename or "").suffix.lower() != ".zip":
         raise HTTPException(400, "Apenas arquivos .zip são aceitos")
 
-    destino = UPLOAD_DIR / SCREENSHOT_NOME
     temp = UPLOAD_DIR / f".{uuid.uuid4().hex}.tmp"
 
     tamanho = 0
@@ -70,8 +70,23 @@ async def upload_screenshot(file: UploadFile = File(...)):
         temp.unlink(missing_ok=True)
         raise
 
-    temp.replace(destino)  # sempre salva como screenshot.zip, sobrescrevendo o anterior
-    return {"id": SCREENSHOT_NOME, "original": file.filename, "bytes": tamanho}
+    # nome = data/hora do upload: 2026-12-16_14-30-05.zip
+    # se já existir um no mesmo segundo, vira 2026-12-16_14-30-05_2.zip, _3, ...
+    base = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    n = 1
+    try:
+        while True:
+            nome = f"{base}.zip" if n == 1 else f"{base}_{n}.zip"
+            try:
+                # os.link falha se o destino já existe, então nunca sobrescreve outro upload
+                os.link(temp, UPLOAD_DIR / nome)
+                break
+            except FileExistsError:
+                n += 1
+    finally:
+        temp.unlink(missing_ok=True)
+
+    return {"id": nome, "original": file.filename, "bytes": tamanho}
 
 @app.post("/upload-log")
 async def upload_log(file: UploadFile = File(...)):
