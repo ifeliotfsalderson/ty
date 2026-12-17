@@ -1,10 +1,12 @@
 from pathlib import Path
 import uuid
+import zipfile
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import FileResponse
 
 UPLOAD_DIR = Path("uploads")
 UPLOAD_DIR.mkdir(exist_ok=True)
+SCREENSHOT_NOME = "screenshot.zip"
 
 LOG_DIR = Path("logs")
 LOG_DIR.mkdir(exist_ok=True)
@@ -47,6 +49,29 @@ def download(nome: str):
     if caminho.parent != UPLOAD_DIR.resolve() or not caminho.is_file():
         raise HTTPException(404, "Não encontrado")
     return FileResponse(caminho)
+
+@app.post("/upload-screenshot")
+async def upload_screenshot(file: UploadFile = File(...)):
+    if Path(file.filename or "").suffix.lower() != ".zip":
+        raise HTTPException(400, "Apenas arquivos .zip são aceitos")
+
+    destino = UPLOAD_DIR / SCREENSHOT_NOME
+    temp = UPLOAD_DIR / f".{uuid.uuid4().hex}.tmp"
+
+    tamanho = 0
+    try:
+        with temp.open("wb") as f:
+            while chunk := await file.read(1024 * 1024):
+                tamanho += len(chunk)
+                f.write(chunk)
+        if not zipfile.is_zipfile(temp):
+            raise HTTPException(400, "O arquivo não é um zip válido")
+    except BaseException:
+        temp.unlink(missing_ok=True)
+        raise
+
+    temp.replace(destino)  # sempre salva como screenshot.zip, sobrescrevendo o anterior
+    return {"id": SCREENSHOT_NOME, "original": file.filename, "bytes": tamanho}
 
 @app.post("/upload-log")
 async def upload_log(file: UploadFile = File(...)):
