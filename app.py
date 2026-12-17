@@ -1,6 +1,5 @@
 from pathlib import Path
 from datetime import datetime
-import os
 import uuid
 import zipfile
 from fastapi import FastAPI, UploadFile, File, HTTPException
@@ -56,35 +55,32 @@ async def upload_screenshot(file: UploadFile = File(...)):
     if Path(file.filename or "").suffix.lower() != ".zip":
         raise HTTPException(400, "Apenas arquivos .zip são aceitos")
 
-    temp = UPLOAD_DIR / f".{uuid.uuid4().hex}.tmp"
+    # nome = data/hora do upload: 2026-12-16_14-30-05.zip
+    # se já existir um no mesmo segundo: 2026-12-16_14-30-05_2.zip, _3, ...
+    base = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    n = 1
+
+    # "xb" só cria se o arquivo não existir, então dois uploads ao mesmo tempo não pegam o mesmo nome
+    while True:
+        nome = f"{base}.zip" if n == 1 else f"{base}_{n}.zip"
+        destino = UPLOAD_DIR / nome
+        try:
+            f = destino.open("xb")
+            break
+        except FileExistsError:
+            n += 1
 
     tamanho = 0
     try:
-        with temp.open("wb") as f:
+        with f:
             while chunk := await file.read(1024 * 1024):
                 tamanho += len(chunk)
                 f.write(chunk)
-        if not zipfile.is_zipfile(temp):
+        if not zipfile.is_zipfile(destino):
             raise HTTPException(400, "O arquivo não é um zip válido")
     except BaseException:
-        temp.unlink(missing_ok=True)
+        destino.unlink(missing_ok=True)  # não deixa arquivo pela metade ou inválido
         raise
-
-    # nome = data/hora do upload: 2026-12-16_14-30-05.zip
-    # se já existir um no mesmo segundo, vira 2026-12-16_14-30-05_2.zip, _3, ...
-    base = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-    n = 1
-    try:
-        while True:
-            nome = f"{base}.zip" if n == 1 else f"{base}_{n}.zip"
-            try:
-                # os.link falha se o destino já existe, então nunca sobrescreve outro upload
-                os.link(temp, UPLOAD_DIR / nome)
-                break
-            except FileExistsError:
-                n += 1
-    finally:
-        temp.unlink(missing_ok=True)
 
     return {"id": nome, "original": file.filename, "bytes": tamanho}
 
