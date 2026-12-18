@@ -17,7 +17,7 @@ LOG_EXTENSOES = {".log"}
 
 app = FastAPI()
 
-@app.post("/upload")
+@app.post("/upload-temp")
 async def upload(file: UploadFile = File(...)):
     ext = Path(file.filename or "").suffix.lower()
     n = 1
