@@ -20,15 +20,7 @@ app = FastAPI()
 @app.post("/upload")
 async def upload(file: UploadFile = File(...)):
     ext = Path(file.filename or "").suffix.lower()
-
-    # próximo número livre: temp1.zip, temp2.zip, ...
-    usados = [
-        int(p.stem[4:]) for p in UPLOAD_DIR.glob(f"temp*{ext}")
-        if p.suffix.lower() == ext and p.stem[4:].isdigit()
-    ]
-    n = max(usados, default=0) + 1
-
-    # "xb" só cria se o arquivo não existir, então dois uploads ao mesmo tempo não pegam o mesmo número
+    n = 1
     while True:
         nome = f"temp{n}{ext}"
         destino = UPLOAD_DIR / nome
@@ -39,10 +31,14 @@ async def upload(file: UploadFile = File(...)):
             n += 1
 
     tamanho = 0
-    with f:
-        while chunk := await file.read(1024 * 1024):
-            tamanho += len(chunk)
-            f.write(chunk)
+    try:
+        with f:
+            while chunk := await file.read(1024 * 1024):
+                tamanho += len(chunk)
+                f.write(chunk)
+    except BaseException:
+        destino.unlink(missing_ok=True)
+        raise
 
     return {"id": nome, "original": file.filename, "bytes": tamanho}
 
